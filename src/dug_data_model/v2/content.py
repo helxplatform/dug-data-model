@@ -4,7 +4,7 @@ from typing import Annotated, Any, Literal, override
 
 from pydantic import Field, computed_field, field_validator
 
-from .base import DugElement, FromParents, References
+from .base import DugElement, References
 
 CONTENT_TYPE = "content"
 
@@ -31,9 +31,9 @@ class DugContent(DugElement):
     data rather than in a flag that an index or a UI has to remember to honour. `license` is
     a copy of that licence, not a gate: Dug indexes and returns each element on its own, so
     a content hit carries the terms of its text, for attribution, without a lookup through
-    `parents`. It is required, and `validate_references()` checks that it equals each
-    parent's, so that the copy cannot drift from the resource it came from. Loading rejects
-    the values in `UNLICENSED_VALUES`, which say that no licence permits the text. It does
+    `parents`. It is required, and nothing checks that it equals the resource's: the
+    producer keeps the two in step. Loading rejects the
+    values in `UNLICENSED_VALUES`, which say that no licence permits the text. It does
     not check `can_include_content()`, because a producer may widen `CONTENT_LICENSES` for a
     source whose terms a person has checked; so a NonCommercial licence on content is that
     producer's decision, not an error.
@@ -70,10 +70,10 @@ class DugContent(DugElement):
         default_factory=list,
         description="IDs of the studies this content belongs to, as on DugResource.",
     )
-    license: Annotated[str, FromParents()] = Field(
+    license: str = Field(
         description=(
             "The licence of the resource this text came from, copied so that each hit carries "
-            "it; must equal the parent's `license`."
+            "it; the producer keeps it equal to the resource's `license`."
         )
     )
 

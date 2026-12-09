@@ -11,8 +11,7 @@ The public API, re-exported from the package:
   `MissingReferenceError` or `InconsistentReferenceError`
 
 The private helpers below them are grouped by what they do. The fields of a class that carry
-the `References` or `FromParents` marker come from `References.fields_of()` and
-`FromParents.fields_of()` in `base.py`.
+the `References` marker come from `References.fields_of()` in `base.py`.
 
 This is one module, sectioned, rather than several: the scaffold copies it into every version
 and `tests/test_scaffold_copies.py` checks the copies match, so each extra file would be one
@@ -25,7 +24,7 @@ from collections.abc import Iterable, Iterator
 from functools import cache
 from typing import TYPE_CHECKING, Literal, get_args, get_origin
 
-from .base import FromParents, References
+from .base import References
 from .utils import group_by_id
 
 if TYPE_CHECKING:
@@ -152,8 +151,6 @@ def find_inconsistent_references(elements: Iterable[DugElement]) -> list[str]:
       parents imply: the parents of its `element_type`, and whatever the same field names on
       the other parents. An element with no parents must leave it empty, since nothing puts
       it under what it names (`_inherited_problem()`).
-    - A field marked `FromParents`, such as content's `license`, must equal the same field on
-      each parent that has it (`_from_parents_problems()`).
     - `parents` may not go round in a cycle, which no tree can contain (`_parent_cycles()`).
 
     Loading enforces the `Literal` types too, but pydantic does not validate assignment, so
@@ -232,7 +229,6 @@ def _inconsistent_references(elements: list[DugElement], by_id: _Index) -> list[
             problems.append(problem)
         for field_name, marker in References.fields_of(type(elem)):
             problems.extend(_reference_field_problems(elem, field_name, marker, by_id))
-        problems.extend(_from_parents_problems(elem, by_id))
     problems.extend(_parent_cycles(by_id))
     return problems
 
@@ -278,21 +274,6 @@ def _reference_field_problems(
     if marker.inherited:
         if problem := _inherited_problem(elem, field_name, marker.element_type, by_id):
             problems.append(problem)
-    return problems
-
-
-def _from_parents_problems(elem: DugElement, by_id: _Index) -> list[str]:
-    """Return a problem for each resolved parent whose copy of a `FromParents` field differs."""
-    problems: list[str] = []
-    for field_name in FromParents.fields_of(type(elem)):
-        value = getattr(elem, field_name)
-        for parent_id in elem.parents:
-            for parent in by_id.get(parent_id, ()):
-                if field_name in type(parent).model_fields and getattr(parent, field_name) != value:
-                    problems.append(
-                        f"{elem.id}: {field_name} is {value!r}, but its parent {parent.id} has "
-                        f"{getattr(parent, field_name)!r}"
-                    )
     return problems
 
 

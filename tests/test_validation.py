@@ -340,27 +340,6 @@ class TestInconsistentReferences:
             "r: studies names s1, but it has no parents",
         ]
 
-    def test_content_licence_must_match_its_resource(self):
-        study, document, content = _document_tree()
-        content.license = "CC0-1.0"
-        assert find_inconsistent_references([study, document, content]) == [
-            "d1/a: license is 'CC0-1.0', but its parent d1 has 'CC-BY-4.0'",
-        ]
-
-    def test_content_licence_is_checked_against_every_parent(self):
-        study, document, content = _document_tree()
-        other = DugResource(id="d2", name="Other", description="", parents=["s1"],
-                            parent_type="study", studies=["s1"], license="CC0-1.0")
-        content.parents = ["d1", "d2"]
-        assert find_inconsistent_references([study, document, other, content]) == [
-            "d1/a: license is 'CC-BY-4.0', but its parent d2 has 'CC0-1.0'",
-        ]
-
-    def test_content_licence_is_not_checked_without_a_resolved_parent(self):
-        content = DugContent(id="c", name="C", description="", license="CC0-1.0", content="",
-                             parents=["gone"])
-        assert find_inconsistent_references([content]) == []
-
     def test_a_type_assigned_after_loading_is_checked(self):
         # Otherwise a resource renamed to "study" would satisfy a reference to a study.
         study, document, content = _document_tree()

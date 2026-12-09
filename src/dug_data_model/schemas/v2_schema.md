@@ -56,9 +56,9 @@ whose text may not be incorporated has no content, so the case shows in the shap
 data rather than in a flag that an index or a UI has to remember to honour. `license` is
 a copy of that licence, not a gate: Dug indexes and returns each element on its own, so
 a content hit carries the terms of its text, for attribution, without a lookup through
-`parents`. It is required, and `validate_references()` checks that it equals each
-parent's, so that the copy cannot drift from the resource it came from. Loading rejects
-the values in `UNLICENSED_VALUES`, which say that no licence permits the text. It does
+`parents`. It is required, and nothing checks that it equals the resource's: the
+producer keeps the two in step. Loading rejects the
+values in `UNLICENSED_VALUES`, which say that no licence permits the text. It does
 not check `can_include_content()`, because a producer may widen `CONTENT_LICENSES` for a
 source whose terms a person has checked; so a NonCommercial licence on content is that
 producer's decision, not an error.
@@ -88,7 +88,7 @@ returned whole with every hit on the resource (see docs/how-dug-uses-elements.md
 | `location` | `str` | No | `None` | Where this content starts in the file, in whatever terms suit the format ('page 3', 'line 17', 'Data!A1:F120'), for a person to find it; not parsed. |
 | `content` | `str` | Yes | - | The text under the heading. Required, so that a file written when the text was held in `description` fails to load instead of loading with no text. |
 | `studies` | `list[str]` | No | - | IDs of the studies this content belongs to, as on DugResource. |
-| `license` | `str` | Yes | - | The licence of the resource this text came from, copied so that each hit carries it; must equal the parent's `license`. |
+| `license` | `str` | Yes | - | The licence of the resource this text came from, copied so that each hit carries it; the producer keeps it equal to the resource's `license`. |
 
 ## DugResource
 
